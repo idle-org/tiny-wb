@@ -1,12 +1,12 @@
 #!/bin/sh
 # Project-local rust_realease entry point. See docs/releases.md before publishing.
 set -eu
-# Do not expose the first token-file line if a caller enables shell tracing.
+# Do not expose inherited release credentials if a caller enables shell tracing.
 set +x
-unset GITEA_TOKEN
+unset GITEA_TOKEN GITHUB_TOKEN
 
 usage() {
-    echo "usage: $0 <gitea-token-file> [rust_realease options...]" >&2
+    echo "usage: $0 <release-token-file> [rust_realease options...]" >&2
     echo "       $0 --compile-only [rust_realease options...]" >&2
     exit 2
 }
@@ -50,22 +50,13 @@ manifest_version=$(awk '
 }
 
 set -- "$repository_dir" --package tiny-wb --artifact-format both "$@"
+if [ -n "$token_file" ]; then
+    set -- "$@" --token-file "$token_file"
+fi
 # A hyphen in build metadata alone does not make a SemVer prerelease.
 case "${manifest_version%%+*}" in
     *-*) set -- "$@" --prerelease ;;
 esac
-
-# Read after subprocess-based discovery, and export only when publishing or
-# performing an authenticated dry run. Compile-only mode needs no token.
-if [ -n "$token_file" ]; then
-    GITEA_TOKEN=
-    IFS= read -r GITEA_TOKEN <"$token_file" || :
-    if [ -z "$GITEA_TOKEN" ]; then
-        echo "the token file's first line must not be empty" >&2
-        exit 2
-    fi
-    export GITEA_TOKEN
-fi
 
 # Cross builds in an isolated Debian/Ubuntu image, so native libraries from the
 # maintainer's host are unavailable. Keep this explicitly selected file away

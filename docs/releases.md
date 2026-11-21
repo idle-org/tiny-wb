@@ -26,12 +26,13 @@ with a dry run and obtain publication authorization separately.
 | Targets | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-gnu`, `aarch64-apple-darwin`, `x86_64-apple-darwin`. |
 | Artifacts | Both cargo-binstall `.tgz` archives and standalone executables, plus `SHA256SUMS`. |
 | Builds | Locked dependencies; tracked `Cargo.lock`; review toolchain/container inputs for repeatability. |
-| Public repository | `https://proxy.dandaedre.com/gitea/idle-org/tiny-wb`. |
+| Release destinations | Gitea and GitHub, using the named endpoints in `rust-release.toml`. |
 | Development origin | `git@git.dandaedre.com:idle-org/tiny-wb.git`. |
 | Prerelease | A hyphen in the version before any `+build` suffix adds `--prerelease`. |
 
 `rust-release.toml` sets the target matrix, profile, tag prefix, lock policy,
-`GITEA_TOKEN` variable and exact origin-to-public-URL fallback. This avoids
+`GITEA_TOKEN` and `GITHUB_TOKEN` endpoints and the exact
+origin-to-public-URL fallback. This avoids
 copying the publisher's musl/ARM defaults: tiny-wb uses system libudev on Linux,
 and Apple targets use the publisher's direct cargo-zigbuild backend. FreeBSD
 remains a CI host, not an additional promised release artifact. Cross-compilation
@@ -107,13 +108,20 @@ not a native macOS or hardware test of this checkout.
 
 ## Token handling and commands
 
-Store a token in a readable regular file outside the checkout, with only the
-token on its first line; restrict its permissions to its owner. The account
-needs repository read access and release write access. Do not commit tokens or
-token paths. The wrapper reads the first line verbatim (also without a trailing
-newline), rejects an empty first line, and exports it as `GITEA_TOKEN` only to
-the publisher. It never passes the token in arguments or prints it. The publisher
-is responsible for keeping it out of child builds and for download verification.
+Store both tokens in a readable regular JSON file outside the checkout and
+restrict its permissions to its owner:
+
+```json
+{
+  "gitea": "GITEA_TOKEN_VALUE",
+  "github": "GITHUB_TOKEN_VALUE"
+}
+```
+
+Each account needs repository read and release write access. Do not commit tokens
+or token paths. The wrapper passes the file path through the publisher's
+`--token-file` option without reading or printing its contents. The endpoint
+names in the file must match `rust-release.toml`.
 
 Compile-only builds do not access Gitea and need no token:
 
@@ -122,7 +130,7 @@ Compile-only builds do not access Gitea and need no token:
 ```
 
 `--compile-only` builds local artifacts in ignored `dist/release-*/`, without
-contacting Gitea. Inspect `SHA256SUMS`, archive members, executables and the
+contacting either release service. Inspect `SHA256SUMS`, archive members, executables and the
 binstall layout before publication.
 
 Preview the configured matrix without a token or containers:
@@ -136,7 +144,7 @@ artifacts or contact the release API. For publication, set `TOKEN_FILE`
 in your shell to the existing token file's path; it is not a checked-in setting.
 
 A dry run must report the correct package, version, unprefixed tag, all four targets,
-each backend, Apple image/SDK/minimum, asset names and public HTTPS destination
+each backend, Apple image/SDK/minimum, asset names and both public HTTPS destinations
 without changing files, refs or releases.
 A successful dry run is required but does not replace collision inspection.
 

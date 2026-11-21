@@ -3,6 +3,18 @@
 # Existing tiny-wb tags have no leading v. Do not retag historical versions.
 tag-prefix = ""
 
+[[release.endpoints]]
+name = "gitea"
+provider = "gitea"
+repository = "https://proxy.dandaedre.com/gitea/idle-org/tiny-wb"
+token-env = "GITEA_TOKEN"
+
+[[release.endpoints]]
+name = "github"
+provider = "github"
+repository = "https://github.com/idle-org/tiny-wb"
+token-env = "GITHUB_TOKEN"
+
 [build]
 # Desktop targets. Linux uses glibc because serialport links system libudev.
 # release/Cross.toml injects target libudev/pkg-config; the base images provide
@@ -21,9 +33,6 @@ locked = true
 image = "ghcr.io/rust-cross/cargo-zigbuild@sha256:9b4f6b3eb9e8f9fefb3960fe288ddba576627d66d9eff851ce7f62d2455564a5"
 deployment-target = "13.0"
 sdk-root = "/opt/MacOSX11.3.sdk"
-
-[gitea]
-token-env = "GITEA_TOKEN"
 
 [[repository.fallbacks]]
 origin = "git@git.dandaedre.com:idle-org/tiny-wb.git"
