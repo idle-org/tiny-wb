@@ -25,10 +25,18 @@ cable**, and access to its serial port. Close other software using the tinySA.
 For a first communications check, leave external RF sources disconnected.
 Before connecting a signal, read the [safe-operation guide](docs/tinysa-field-guide.md#safe-operation-read-before-connecting-a-signal).
 
-To build from source, install Rust **1.91 or newer**, then run:
+The preferred installation uses the binaries published with each release. With
+[`cargo-binstall`](https://github.com/cargo-bins/cargo-binstall), run:
 
 ```console
-git clone https://proxy.dandaedre.com/gitea/idle-org/tiny-wb.git
+cargo binstall tiny-wb --git https://proxy.dandaedre.com/gitea/idle-org/tiny-wb
+tiny-wb
+```
+
+To build from source instead, install Rust **1.91 or newer**, then run:
+
+```console
+git clone git@git.dandaedre.com:idle-org/tiny-wb.git
 cd tiny-wb
 cargo run --locked --release
 ```
